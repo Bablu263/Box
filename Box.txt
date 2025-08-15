@@ -1,0 +1,70 @@
+If you’re using JWT (server-to-server) authentication with the official Python boxsdk or NiFi’s JsonConfigBasedBoxClientService, your box_config.json needs to contain the exact format that Box gives you when you create a JWT app in the Box Developer Console.
+
+It looks like this:
+
+{
+  "boxAppSettings": {
+    "clientID": "YOUR_CLIENT_ID",
+    "clientSecret": "YOUR_CLIENT_SECRET",
+    "appAuth": {
+      "publicKeyID": "YOUR_PUBLIC_KEY_ID",
+      "privateKey": "-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG...\n-----END ENCRYPTED PRIVATE KEY-----",
+      "passphrase": "YOUR_PRIVATE_KEY_PASSPHRASE"
+    }
+  },
+  "enterpriseID": "YOUR_ENTERPRISE_ID"
+}
+
+
+---
+
+Where these values come from
+
+1. clientID and clientSecret
+→ Found in your Box Developer App settings.
+
+
+2. publicKeyID
+→ When you generate a public/private keypair in the app, Box shows you the publicKeyID.
+
+
+3. privateKey
+→ The full PEM-formatted private key, as a single string with \n for line breaks.
+Example:
+
+-----BEGIN ENCRYPTED PRIVATE KEY-----
+MIIEvAIBADANBgkqhkiG...
+-----END ENCRYPTED PRIVATE KEY-----
+
+This is generated when you create the keypair — download it immediately.
+
+
+4. passphrase
+→ The passphrase Box generated when creating the private key (visible in the Developer Console when you create keys).
+
+
+5. enterpriseID
+→ Shown in your Box Developer Console under App Details.
+
+
+
+
+---
+
+Important Notes
+
+This JSON must be exactly in this structure for JWTAuth.from_settings_file() (Python SDK) or NiFi's JsonConfigBasedBoxClientService to work.
+
+The private key must include line breaks escaped as \n when stored in JSON.
+
+Keep this file secure — anyone with it can impersonate your app in Box.
+
+
+
+---
+
+If you want, I can show you a Python script that reads this box_config.json and downloads a file by file ID, so you can test that your config is correct before plugging it into NiFi.
+
+Do you want me to make that test script?
+
+https://chatgpt.com/share/689f131b-671c-800b-8439-a1394c64b12b
